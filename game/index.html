@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURALIS — Crown of the Nine Winds</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#79b7e8;font-family:Georgia,'Times New Roman',serif;color:#fff8e7}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #gl:active{cursor:grabbing}
+  .card{background:linear-gradient(160deg,rgba(24,20,48,.82),rgba(46,26,64,.78));border:1px solid rgba(255,214,140,.65);
+    border-radius:14px;box-shadow:0 10px 30px rgba(10,6,30,.45),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(3px)}
+  #quest{position:fixed;left:18px;top:16px;max-width:360px;padding:12px 16px 11px;pointer-events:none}
+  #quest .game{font-size:21px;letter-spacing:.24em;font-weight:bold;color:#ffe3a1;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  #quest .sub{font-size:11.5px;letter-spacing:.3em;color:#cdbcf5;margin:1px 0 9px}
+  #quest .qhead{font-size:11px;letter-spacing:.26em;color:#8fe3ff}
+  #questTitle{font-size:19px;font-weight:bold;margin:2px 0 3px;color:#fff}
+  #questText{font-size:14.5px;line-height:1.35;color:#f3e9d2}
+  #questDist{font-size:13px;color:#ffd97a;margin-top:5px}
+  #compass{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:340px;height:34px;overflow:hidden;pointer-events:none}
+  #compassStrip{position:absolute;top:4px;left:0;white-space:nowrap;font-size:15px;letter-spacing:0;color:#ffe9bb;text-shadow:0 1px 4px #000}
+  #compass .tick{position:absolute;left:50%;top:0;width:2px;height:10px;background:#ffd97a;transform:translateX(-50%)}
+  #stats{position:fixed;left:18px;bottom:16px;padding:10px 16px;font-size:17px;pointer-events:none;line-height:1.5}
+  #stats .hearts{color:#ff7d9c;letter-spacing:2px;font-size:19px;text-shadow:0 1px 4px #000}
+  #stats .row b{color:#ffe3a1}
+  #minimapWrap{position:fixed;right:18px;bottom:16px;padding:8px;pointer-events:none;text-align:center}
+  #minimap{display:block;border-radius:50%;border:2px solid rgba(255,217,122,.8)}
+  #place{font-size:14px;letter-spacing:.14em;color:#ffe3a1;margin-top:5px;text-transform:uppercase}
+  #prompt{position:fixed;left:50%;bottom:21%;transform:translateX(-50%);padding:8px 20px;font-size:17px;display:none;pointer-events:none}
+  #prompt b{color:#ffd97a;border:1px solid #ffd97a;border-radius:6px;padding:0 7px;margin-right:6px}
+  #banner{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s}
+  #banner .big{font-size:52px;font-weight:bold;letter-spacing:.12em;color:#ffe9ad;text-shadow:0 4px 24px rgba(60,20,0,.75),0 2px 4px #000}
+  #banner .small{font-size:19px;letter-spacing:.3em;color:#eaf6ff;text-shadow:0 2px 8px #000}
+  #hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 18px;font-size:13.5px;color:#e8ddc4;pointer-events:none;white-space:nowrap}
+  #hint b{color:#ffd97a}
+  #mapOverlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,10,34,.55);z-index:5}
+  #mapCard{padding:16px 20px;text-align:center}
+  #mapCard h2{margin:2px 0 4px;font-size:26px;letter-spacing:.22em;color:#ffe3a1}
+  #mapCard p{margin:0 0 10px;font-size:14px;color:#e8ddc4}
+  #bigmap{display:block;border-radius:10px;border:1px solid rgba(255,214,140,.6)}
+  #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:6;
+    background:radial-gradient(ellipse at 50% 78%,rgba(20,14,50,0) 30%,rgba(16,10,44,.55) 100%);cursor:pointer;text-align:center}
+  #title h1{font-size:92px;margin:0;letter-spacing:.3em;text-indent:.3em;color:#fff3cf;
+    text-shadow:0 0 34px rgba(255,190,80,.85),0 6px 18px rgba(30,10,60,.8)}
+  #title .crown{font-size:26px;letter-spacing:.55em;text-indent:.55em;color:#cfeaff;text-shadow:0 2px 12px #123}
+  #title .lore{max-width:620px;font-size:17.5px;line-height:1.5;color:#fff8e7;text-shadow:0 2px 10px #000;margin:22px 20px 8px}
+  #title .play{margin-top:20px;font-size:21px;letter-spacing:.2em;padding:13px 42px;border-radius:999px;
+    background:linear-gradient(180deg,#ffd97a,#f0a63c);color:#3a1e05;font-weight:bold;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  #title .keys{margin-top:18px;font-size:14.5px;color:#f3e9d2;text-shadow:0 1px 6px #000}
+  #title .keys b{color:#ffd97a}
+  #status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #vignette{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 180px rgba(24,12,54,.5);z-index:2}
+  #hurt{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 55%,rgba(220,40,60,.55));opacity:0;z-index:3}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="AURALIS, a 3D open world game. Walk or ride a hover-skiff across six biomes, follow the golden road and its quest route to the Crown Colossus."></canvas>
+<div id="vignette"></div><div id="hurt"></div>
+
+<div id="quest" class="card">
+  <div class="game">AURALIS</div>
+  <div class="sub">CROWN OF THE NINE WINDS</div>
+  <div class="qhead" id="questStep">QUEST 1 / 7</div>
+  <div id="questTitle">The Elder's Summons</div>
+  <div id="questText">Speak with Elder Mira in Lumenford.</div>
+  <div id="questDist">◆ 42 m</div>
+</div>
+
+<div id="compass" class="card"><div id="compassStrip"></div><div class="tick"></div></div>
+
+<div id="stats" class="card">
+  <div class="hearts" id="hearts">♥♥♥♥♥</div>
+  <div class="row">✦ Wind motes <b id="motes">0 / 40</b></div>
+  <div class="row">♛ Crown shards <b id="shards">0 / 3</b> &nbsp;·&nbsp; <span id="clock">0:00</span></div>
+</div>
+
+<div id="minimapWrap" class="card">
+  <canvas id="minimap" width="196" height="196"></canvas>
+  <div id="place">Verdant Vale</div>
+</div>
+
+<div id="prompt" class="card"></div>
+<div id="banner"><div class="big"></div><div class="small"></div></div>
+<div id="hint" class="card"><b>WASD</b> move · <b>drag mouse</b> look · <b>Shift</b> sprint · <b>Space</b> jump · <b>Click</b> sword · <b>E</b> talk / use · <b>F</b> ride skiff · <b>M</b> map</div>
+
+<div id="mapOverlay"><div id="mapCard" class="card">
+  <h2>MAP OF AURALIS</h2>
+  <p>The golden road, your quest route, and the eight landmarks of the Nine Winds. Press <b>M</b> to close.</p>
+  <canvas id="bigmap" width="860" height="640"></canvas>
+</div></div>
+
+<div id="title">
+  <h1>AURALIS</h1>
+  <div class="crown">CROWN OF THE NINE WINDS</div>
+  <div class="lore">The Crown of the Nine Winds has shattered, and its shards sleep in shrine, beacon and
+  colossus. You are the wind courier. Cross six biomes on foot or by hover-skiff, follow the golden
+  road, wake the beacons — and crown the Colossus before the winds forget the way home.</div>
+  <div class="play">▶ &nbsp;BEGIN THE JOURNEY</div>
+  <div class="keys"><b>WASD</b> move · <b>mouse</b> look &amp; sword · <b>F</b> ride the skiff · <b>E</b> talk · <b>M</b> map</div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
